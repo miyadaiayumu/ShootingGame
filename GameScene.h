@@ -8,7 +8,6 @@
 #include "LevelUpMenu.h"
 #include "MapChipField.h"
 #include "Player.h"
-#include "Skydome.h"
 #include <algorithm>
 #include <list>
 #include <vector>
@@ -62,9 +61,6 @@ private:
 	// 追従カメラ
 	CameraController* cameraController_ = nullptr;
 
-		// 天球
-	Skydome* skydome_ = nullptr;
-
 	// 床
 	MapChipField* mMapChipField = nullptr;
 	KamataEngine::Model* mFloorModel = nullptr;
@@ -86,13 +82,13 @@ private:
 	static inline const int kWaveInterval = 360;     // ウェーブとウェーブの間隔（フレーム）
 	static inline const int kWaveSpawnDelay = 5;     // ウェーブ中、1体ごとの出現間隔（フレーム）
 	static inline const float kWaveSpread = 0.6f;    // 1つのウェーブの敵が広がる角度（ラジアン）
-	static inline const int kWaveBaseCount = 7;      // 最初のウェーブの敵の数
+	static inline const int kWaveBaseCount = 6;      // 最初のウェーブの敵の数
 	static inline const int kWaveCountStep = 3;      // ウェーブごとに増える数
 
 	static inline const int kWaveMaxCount = 30;      // 1ウェーブの敵の数の上限
 
 	// 敵の数の倍率（2.0 なら、ウェーブごとの敵の数が2倍になる）
-	static inline const float kWaveCountScale = 1.5f;
+	static inline const float kWaveCountScale = 2.0f;
 
 	int GetWaveEnemyCount() const {
 		int count = (std::min)(kWaveBaseCount + (wave_ - 1) * kWaveCountStep, kWaveMaxCount);
@@ -100,10 +96,13 @@ private:
 	}
 
 	// ===== 敵の体力 =====
-	static inline const int kEnemyBaseHp = 1;    // 最初のウェーブの敵の体力（何発で倒れるか）
-	static inline const int kEnemyHpUpWaves = 2; // 何ウェーブごとに体力が1増えるか
+	static inline const int kEnemyBaseHp = 2;    // 最初のウェーブの敵の体力（何発で倒れるか）
+	static inline const int kEnemyHpUpWaves = 3; // 何ウェーブごとに体力が1増えるか
 	static inline const int kEnemyMaxHp = 10;    // 体力の上限
-	static inline const int kBulletDamage = 2;   // 弾1発のダメージ
+	static inline const int kBaseBulletDamage = 1; // 弾1発のダメージの初期値
+	static inline const int kAttackUpAmount = 1;   // 攻撃力アップ1回あたりの増加量
+
+	int bulletDamage_ = kBaseBulletDamage;         // いまの弾のダメージ
 
 	// いま出現する敵の体力（ウェーブが進むほど増える）
 	int GetEnemyHp() const { return (std::min)(kEnemyBaseHp + (std::max)(wave_ - 1, 0) / kEnemyHpUpWaves, kEnemyMaxHp); }
@@ -130,7 +129,7 @@ private:
 
 	// 各強化を何回選んだか／何回まで選べるか
 	int statLevels_[static_cast<int>(StatType::kCount)] = {};
-	static inline const int kStatMaxLevels[static_cast<int>(StatType::kCount)] = {5, 5, 5, 3};
+	static inline const int kStatMaxLevels[static_cast<int>(StatType::kCount)] = {5, 5, 5, 3, 5};
 
 	// ===== エフェクト（それぞれ専用のモデルと画像を使う） =====
 	KamataEngine::Model* mParticleModel = nullptr;    // 敵を倒したときの破片（赤〜オレンジ）

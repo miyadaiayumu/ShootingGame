@@ -13,9 +13,6 @@
 using namespace KamataEngine;
 
 GameScene::~GameScene() {
-	
-	delete skydome_;
-	skydome_ = nullptr;
 
 	delete mPlayer;
 	mPlayer = nullptr;
@@ -136,15 +133,10 @@ void GameScene::Initialize() {
 
 	mPlayer->SetMapChipField(mMapChipField);
 
-	// ===== 天球 =====
-	Model* modelSkydome = Model::CreateFromOBJ("Sky", true);
-	skydome_ = new Skydome();
-	skydome_->Initialize(modelSkydome, &mMainCamera);
-
 	// 敵・弾・ドロップのモデル（デフォルトのキューブ）
 	mEnemyModel = Model::CreateFromOBJ("enemy"); // 敵のモデル
 	mBulletModel = Model::CreateFromOBJ("bullet"); // 細長い弾
-	mDropModel = Model::CreateFromOBJ("background"); // ドロップ品
+	mDropModel = Model::CreateFromOBJ("background"); // ドロップ（宝石）
 
 	// 敵を倒したときの破片（赤〜オレンジ）
 	mParticleModel = Model::CreateFromOBJ("effect_enemy");
@@ -469,6 +461,7 @@ void GameScene::Restart() {
 	// 強化を初期状態へ
 	shotInterval_ = kBaseShotInterval;
 	shotRange_ = kBaseShotRange;
+	bulletDamage_ = kBaseBulletDamage;
 	for (int& lv : statLevels_) {
 		lv = 0;
 	}
@@ -490,9 +483,6 @@ void GameScene::Restart() {
 
 void GameScene::Draw() {
 	Model::PreDraw();
-
-	// 天球の描画
-	skydome_->Draw();
 
 	// 床
 	mMapChipField->Draw();
@@ -692,7 +682,7 @@ void GameScene::CheckBulletEnemyCollision() {
 			if (dx * dx + dz * dz < kHitRadius * kHitRadius) {
 				b->Kill();
 
-				if (e->TakeDamage(kBulletDamage)) {
+				if (e->TakeDamage(bulletDamage_)) {
 					// 倒した
 					++killCount_;
 					deathEffect_->Emit({ep.x, 1.0f, ep.z}); // 破片が飛び散る
@@ -779,6 +769,9 @@ void GameScene::ApplyStat(StatType type) {
 		break;
 	case StatType::kMaxLife:
 		mPlayer->AddMaxHp();
+		break;
+	case StatType::kAttack:
+		bulletDamage_ += kAttackUpAmount;
 		break;
 	default:
 		break;

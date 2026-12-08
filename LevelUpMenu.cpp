@@ -18,6 +18,7 @@ void LevelUpMenu::Initialize() {
 	cardTex_[static_cast<int>(StatType::kMoveSpeed)] = TextureManager::Load("ui/card_move.png");
 	cardTex_[static_cast<int>(StatType::kRange)] = TextureManager::Load("ui/card_range.png");
 	cardTex_[static_cast<int>(StatType::kMaxLife)] = TextureManager::Load("ui/card_life.png");
+	cardTex_[static_cast<int>(StatType::kAttack)] = TextureManager::Load("ui/card_attack.png");
 
 	// 画面を暗くする（白い画像を半透明の黒にして全面に）
 	uint32_t whiteTex = TextureManager::Load("ui/white.png");
