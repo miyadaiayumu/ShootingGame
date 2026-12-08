@@ -4,6 +4,7 @@
 #include "GameScene.h"
 #include "KamataEngine.h"
 #include "MouseInput.h"
+#include "SoundManager.h"
 #include "TitleScene.h"
 #include <Windows.h>
 
@@ -175,9 +176,12 @@ void DrawScene() {
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	// Kamata Engine の初期化
-	KamataEngine::Initialize(L"LE2C_28_ミヤダイ_アユム");
+	KamataEngine::Initialize(L"LE2C_28_ミヤダイ_アユム_アンラッキーショット");
 
 	DirectXCommon* dxCommonPtr = DirectXCommon::GetInstance();
+
+	// 音声ファイルの読み込み
+	SoundManager::GetInstance()->Initialize();
 
 	// 最初のシーン（タイトル）
 	StartTitle();
@@ -191,6 +195,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		// マウスの状態を更新（1フレームに1回）
 		MouseInput::Update();
+
+		// 音の更新（1フレームに1回）
+		SoundManager::GetInstance()->Update();
 
 		// シーン切り替え要求のチェック
 		ChangeScene();
@@ -225,6 +232,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		delete gameOverScene;
 		gameOverScene = nullptr;
 	}
+
+	// 音を止める
+	SoundManager::GetInstance()->StopAll();
 
 	KamataEngine::Finalize();
 

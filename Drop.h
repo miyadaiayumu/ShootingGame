@@ -20,6 +20,7 @@ private:
 	int timer_ = 0;        // 浮遊・回転用
 	bool isCollected_ = false;
 
+	static inline const float kScale = 0.5f;        // モデルの大きさの倍率（モデルは半径1の八面体）
 	static inline const float kPickupRadius = 1.2f; // この距離まで近づくと回収
 	static inline const float kMagnetSpeed = 0.4f;  // 吸い寄せられる速さ
 };

@@ -179,6 +179,8 @@
     <ClCompile Include="MouseInput.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="ScreenUtil.cpp" />
+    <ClCompile Include="Skydome.cpp" />
+    <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="TitleScene.cpp" />
     <ClCompile Include="Vector3.cpp" />
     <ClCompile Include="WorldMatrixUtil.cpp" />
@@ -296,6 +298,8 @@
     <ClInclude Include="MouseInput.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="ScreenUtil.h" />
+    <ClInclude Include="Skydome.h" />
+    <ClInclude Include="SoundManager.h" />
     <ClInclude Include="TitleScene.h" />
     <ClInclude Include="Vector3.h" />
     <ClInclude Include="WorldMatrixUtil.h" />

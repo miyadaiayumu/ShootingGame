@@ -13,8 +13,8 @@ void Drop::Initialize(Model* model, Camera* camera, const Vector3& position) {
 
 	worldTransform_.Initialize();
 	worldTransform_.translation_ = {position.x, baseY_, position.z};
-	worldTransform_.scale_ = {0.35f, 0.35f, 0.35f};
-	worldTransform_.rotation_ = {0.6f, 0.0f, 0.6f}; // 傾けて宝石っぽく
+	worldTransform_.scale_ = {kScale, kScale, kScale};
+	worldTransform_.rotation_ = {0.0f, 0.0f, 0.0f};
 	UpdateWorldMatrix(worldTransform_);
 }
 

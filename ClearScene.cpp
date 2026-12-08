@@ -1,5 +1,7 @@
 #include "ClearScene.h"
 
+#include "SoundManager.h"
+
 using namespace KamataEngine;
 
 ClearScene::~ClearScene() {
@@ -14,6 +16,9 @@ ClearScene::~ClearScene() {
 }
 
 void ClearScene::Initialize() {
+	// Clear のBGM（ファイルが無ければ無音）
+	SoundManager::GetInstance()->PlayBGM(BGM::kClear);
+
 	result_ = Result::kNone;
 
 	const float winW = static_cast<float>(WinApp::kWindowWidth);

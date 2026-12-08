@@ -9,6 +9,7 @@ enum class StatType {
 	kMoveSpeed, // 移動速度
 	kRange,     // 射程
 	kMaxLife,   // 最大ライフ
+	//kAttackPower, // 攻撃力（弾のダメージ）
 	kCount,
 };
 

@@ -1,5 +1,7 @@
 #include "GameOverScene.h"
 
+#include "SoundManager.h"
+
 using namespace KamataEngine;
 
 GameOverScene::~GameOverScene() {
@@ -14,6 +16,9 @@ GameOverScene::~GameOverScene() {
 }
 
 void GameOverScene::Initialize() {
+	// GameOver のBGM（ファイルが無ければ無音）
+	SoundManager::GetInstance()->PlayBGM(BGM::kGameOver);
+
 	result_ = Result::kNone;
 
 	const float winW = static_cast<float>(WinApp::kWindowWidth);

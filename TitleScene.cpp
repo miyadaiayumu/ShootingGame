@@ -1,5 +1,7 @@
 #include "TitleScene.h"
 
+#include "SoundManager.h"
+
 using namespace KamataEngine;
 
 TitleScene::~TitleScene() {
@@ -12,6 +14,9 @@ TitleScene::~TitleScene() {
 }
 
 void TitleScene::Initialize() {
+	// Title のBGM（ファイルが無ければ無音）
+	SoundManager::GetInstance()->PlayBGM(BGM::kTitle);
+
 	finished_ = false;
 
 	const float winW = static_cast<float>(WinApp::kWindowWidth);

@@ -1,6 +1,7 @@
 #include "GameScene.h"
 #include "MouseInput.h"
 #include "ScreenUtil.h"
+#include "SoundManager.h"
 #include "WorldMatrixUtil.h"
 #include <algorithm>
 #include <assert.h>
@@ -12,6 +13,9 @@
 using namespace KamataEngine;
 
 GameScene::~GameScene() {
+	
+	delete skydome_;
+	skydome_ = nullptr;
 
 	delete mPlayer;
 	mPlayer = nullptr;
@@ -132,10 +136,15 @@ void GameScene::Initialize() {
 
 	mPlayer->SetMapChipField(mMapChipField);
 
+	// ===== 天球 =====
+	Model* modelSkydome = Model::CreateFromOBJ("Sky", true);
+	skydome_ = new Skydome();
+	skydome_->Initialize(modelSkydome, &mMainCamera);
+
 	// 敵・弾・ドロップのモデル（デフォルトのキューブ）
 	mEnemyModel = Model::CreateFromOBJ("enemy"); // 敵のモデル
 	mBulletModel = Model::CreateFromOBJ("bullet"); // 細長い弾
-	mDropModel = Model::Create();
+	mDropModel = Model::CreateFromOBJ("background"); // ドロップ品
 
 	// 敵を倒したときの破片（赤〜オレンジ）
 	mParticleModel = Model::CreateFromOBJ("effect_enemy");
@@ -258,6 +267,9 @@ void GameScene::Initialize() {
 
 	// 最初のウェーブまでの待ち時間
 	waveRestTimer_ = kWaveInterval - kFirstWaveDelay;
+
+	// ゲーム中のBGM（ファイルが無ければ無音）
+	SoundManager::GetInstance()->PlayBGM(BGM::kGame);
 }
 
 void GameScene::Update() {
@@ -341,6 +353,7 @@ void GameScene::UpdateGameplay() {
 		isGameOver_ = true;
 		const Vector3& pp = mPlayer->GetWorldPosition();
 		playerDeathEffect_->Emit({pp.x, 1.0f, pp.z});
+		SoundManager::GetInstance()->PlaySE(SE::kPlayerDeath);
 	}
 
 	// 自動照準で弾を撃つ
@@ -478,6 +491,9 @@ void GameScene::Restart() {
 void GameScene::Draw() {
 	Model::PreDraw();
 
+	// 天球の描画
+	skydome_->Draw();
+
 	// 床
 	mMapChipField->Draw();
 
@@ -596,7 +612,7 @@ void GameScene::SpawnEnemy(float baseAngle, float spread) {
 		}
 
 		Enemy* enemy = new Enemy();
-		enemy->Initialize(mEnemyModel, &mMainCamera, pos);
+		enemy->Initialize(mEnemyModel, &mMainCamera, pos, GetEnemyHp());
 		enemies_.push_back(enemy);
 		return;
 	}
@@ -652,6 +668,8 @@ void GameScene::UpdateAutoShot() {
 	bullet->Initialize(mBulletModel, &mMainCamera, spawnPos, dir);
 	bullets_.push_back(bullet);
 
+	SoundManager::GetInstance()->PlaySE(SE::kShot);
+
 	shotTimer_ = 0;
 }
 
@@ -673,11 +691,17 @@ void GameScene::CheckBulletEnemyCollision() {
 			float dz = bp.z - ep.z;
 			if (dx * dx + dz * dz < kHitRadius * kHitRadius) {
 				b->Kill();
-				e->Kill();
-				++killCount_;
-				deathEffect_->Emit({ep.x, 1.0f, ep.z}); // 破片が飛び散る
-				SpawnDrop(ep);                          // 倒した場所にドロップ
-				break;         // この弾は消えたので次の弾へ
+
+				if (e->TakeDamage(kBulletDamage)) {
+					// 倒した
+					++killCount_;
+					deathEffect_->Emit({ep.x, 1.0f, ep.z}); // 破片が飛び散る
+					SpawnDrop(ep);                          // 倒した場所にドロップ
+				} else {
+					// まだ生きている：当たった火花だけ出す
+					hitEffect_->Emit({ep.x, 1.0f, ep.z});
+				}
+				break; // この弾は消えたので次の弾へ
 			}
 		}
 	}
@@ -713,6 +737,8 @@ void GameScene::CheckLevelUp() {
 
 	exp_ -= GetExpToNext();
 	++level_;
+
+	SoundManager::GetInstance()->PlaySE(SE::kLevelUp);
 
 	// まだ強化できる項目を集める
 	std::vector<StatType> available;
